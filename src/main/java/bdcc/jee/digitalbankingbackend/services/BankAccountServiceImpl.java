@@ -1,10 +1,12 @@
 package bdcc.jee.digitalbankingbackend.services;
 
+import bdcc.jee.digitalbankingbackend.dtos.CustomerDTO;
 import bdcc.jee.digitalbankingbackend.entities.*;
 import bdcc.jee.digitalbankingbackend.enums.OperationType;
 import bdcc.jee.digitalbankingbackend.exceptions.BalanceNotSufficientException;
 import bdcc.jee.digitalbankingbackend.exceptions.BankAccountNotFoundException;
 import bdcc.jee.digitalbankingbackend.exceptions.CustomerNotFoundException;
+import bdcc.jee.digitalbankingbackend.mappers.BankAccountMapperImpl;
 import bdcc.jee.digitalbankingbackend.repositories.AccountOperationRepository;
 import bdcc.jee.digitalbankingbackend.repositories.BankAccountRepository;
 import bdcc.jee.digitalbankingbackend.repositories.CustomerRepository;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -25,11 +28,14 @@ public class BankAccountServiceImpl implements BankAccountService {
     private BankAccountRepository bankAccountRepository;
     private CustomerRepository customerRepository;
     private AccountOperationRepository accountOperationRepository;
+    private BankAccountMapperImpl bankAccountMapper;
 
     @Override
-    public Customer saveCustomer(Customer customer) {
+    public CustomerDTO saveCustomer(CustomerDTO customerDTO) {
         log.info("Saving new customer ");
-        return customerRepository.save(customer);
+        Customer customer = bankAccountMapper.fromCustomerDTO(customerDTO);
+        Customer savedCustomer = customerRepository.save(customer);
+        return bankAccountMapper.fromCustomer(savedCustomer);
     }
 
     @Override
@@ -64,8 +70,10 @@ public class BankAccountServiceImpl implements BankAccountService {
 
 
     @Override
-    public List<Customer> listCustomers() {
-        return customerRepository.findAll();
+    public List<CustomerDTO> listCustomers() {
+        List<Customer> customers = customerRepository.findAll();
+        List<CustomerDTO> customerDTOS = customers.stream().map(customer -> bankAccountMapper.fromCustomer(customer)).collect(Collectors.toList());
+        return customerDTOS;
     }
 
     @Override
@@ -114,5 +122,25 @@ public class BankAccountServiceImpl implements BankAccountService {
     @Override
     public List<BankAccount> listBankAccounts() {
         return bankAccountRepository.findAll();
+    }
+
+    @Override
+    public CustomerDTO getCustomer(Long customerId) throws CustomerNotFoundException {
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(()->new CustomerNotFoundException("Customer not found"));
+        return bankAccountMapper.fromCustomer(customer);
+    }
+
+    @Override
+    public CustomerDTO updateCustomer(CustomerDTO customerDTO) {
+        log.info("Saving new customer ");
+        Customer customer = bankAccountMapper.fromCustomerDTO(customerDTO);
+        Customer savedCustomer = customerRepository.save(customer);
+        return bankAccountMapper.fromCustomer(savedCustomer);
+    }
+
+    @Override
+    public void deleteCustomer(Long customerId) throws CustomerNotFoundException {
+        customerRepository.deleteById(customerId);
     }
 }

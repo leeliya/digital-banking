@@ -1,5 +1,6 @@
 package bdcc.jee.digitalbankingbackend;
 
+import bdcc.jee.digitalbankingbackend.dtos.CustomerDTO;
 import bdcc.jee.digitalbankingbackend.entities.*;
 import bdcc.jee.digitalbankingbackend.enums.AccountStatus;
 import bdcc.jee.digitalbankingbackend.enums.OperationType;
@@ -30,10 +31,10 @@ public class DigitalBankingBackendApplication {
     CommandLineRunner commandLineRunner(BankAccountService bankAccountService) {
         return args -> {
             Stream.of("Layla","Salma","Mohamed").forEach(name -> {
-                Customer customer = new Customer();
-                customer.setName(name);
-                customer.setEmail(name + "@gmail.com");
-                bankAccountService.saveCustomer(customer);
+                CustomerDTO customerDTO = new CustomerDTO();
+                customerDTO.setName(name);
+                customerDTO.setEmail(name + "@gmail.com");
+                bankAccountService.saveCustomer(customerDTO);
             });
             bankAccountService.listCustomers().forEach(customer -> {
                 try {
