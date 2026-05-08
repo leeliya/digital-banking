@@ -9,6 +9,6 @@ import lombok.NoArgsConstructor;
 @Entity
 @Data @NoArgsConstructor @AllArgsConstructor
 @DiscriminatorValue("SA")
-public class SavingAccount extends  BankAccount{
+public class SavingAccount extends BankAccount{
     private double interestRate;
 }

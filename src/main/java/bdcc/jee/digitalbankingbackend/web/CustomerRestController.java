@@ -1,7 +1,9 @@
 package bdcc.jee.digitalbankingbackend.web;
 
+import bdcc.jee.digitalbankingbackend.dtos.AccountOperationDTO;
 import bdcc.jee.digitalbankingbackend.dtos.CustomerDTO;
 import bdcc.jee.digitalbankingbackend.entities.Customer;
+import bdcc.jee.digitalbankingbackend.exceptions.BankAccountNotFoundException;
 import bdcc.jee.digitalbankingbackend.exceptions.CustomerNotFoundException;
 import bdcc.jee.digitalbankingbackend.services.BankAccountService;
 import lombok.AllArgsConstructor;
@@ -31,7 +33,7 @@ public class CustomerRestController {
         return bankAccountService.saveCustomer(customerDTO);
     }
 
-    @PutMapping("/customers/{customerId")
+    @PutMapping("/customers/{customerId}")
     public CustomerDTO updateCustomer(@PathVariable Long customerId,@RequestBody CustomerDTO customerDTO) throws CustomerNotFoundException {
         customerDTO.setId(customerId);
         return bankAccountService.updateCustomer(customerDTO);
@@ -41,4 +43,6 @@ public class CustomerRestController {
     public void deleteCustomer(@PathVariable Long id) throws CustomerNotFoundException {
         bankAccountService.deleteCustomer(id);
     }
+
+
 }
