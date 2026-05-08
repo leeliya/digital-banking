@@ -11,7 +11,6 @@ import bdcc.jee.digitalbankingbackend.repositories.CustomerRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import lombok.extern.slf4j.XSlf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -110,5 +109,10 @@ public class BankAccountServiceImpl implements BankAccountService {
     public void transfer(String fromAccountId, String toAccountId, double amount) throws BankAccountNotFoundException, BalanceNotSufficientException {
         debit(fromAccountId,amount,"Transfer to"+toAccountId);
         credit(toAccountId,amount,"Transfer from"+fromAccountId);
+    }
+
+    @Override
+    public List<BankAccount> listBankAccounts() {
+        return bankAccountRepository.findAll();
     }
 }
